@@ -185,6 +185,19 @@ server:
     #  - secretName: ci-example-tls
     #    hosts:
     #      - ci.example.com
+  httpRoute:
+    enabled: false
+    annotations: {}
+    parentRefs: []
+      # - name: private-gateway
+      #   namespace: kgateway-system
+    hostnames: []
+    # - ci.example.com
+    rules:
+    - matches:
+      - path:
+          type: PathPrefix
+          value: /
 
   persistence:
     # server.persistence.enabled is the toggle for server volume persistence.
