@@ -498,6 +498,12 @@ A basic [chart test](https://helm.sh/docs/topics/chart_tests/) is included in th
 | `tests.curlImage`        | Container image that will run the tests; supplying curl, and able to run BATS.                            | `docker.io/chainguard/bash:latest` |
 | `tests.imagePullSecrets` | Image pull secrets for private registries                                                                 | `[]`                               |
 
+### Extra Objects
+
+| Parameter      | Description                                                                                                                                                  | Default |
+|----------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|---------|
+| `extraObjects` | Map of additional Kubernetes manifests to deploy. Each entry renders as a separate document and supports Helm templating with the chart's template context. | `{}`    |
+
 # Adding plugins
 
 - Add the .jar file link from the releases section in the plugin's repo to the env.extraEnvVars section as a new environment variable.

@@ -492,3 +492,14 @@ tests:
   # See https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
   imagePullSecrets: []
 #    - name: registryKeySecretName
+
+# Deploy extra objects not natively included in the chart.
+# The contents are retemplated, so it's possible to use values
+extraObjects: {}
+  # myConfigMap:
+  #   apiVersion: v1
+  #   kind: ConfigMap
+  #   metadata:
+  #     name: my-config
+  #   data:
+  #     key: value
