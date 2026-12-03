@@ -1,3 +1,6 @@
+### 2.20.0
+* Add generic escape hatch to deploy additional objects
+* Add a HTTPRoute implementation
 ### 2.19.0
 * [faf7f50](https://github.com/gocd/helm-chart/commit/faf7f50): Bump up GoCD Version to 26.2.0
 ### 2.18.1
