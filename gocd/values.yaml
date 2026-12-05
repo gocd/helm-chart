@@ -126,7 +126,7 @@ server:
 
   ## Tolerations for allowing pods to be scheduled on nodes with matching taints
   ## ref: https://kubernetes.io/docs/concepts/configuration/taint-and-toleration/
-  tolerations: {}
+  tolerations: []
 
   healthCheck:
     # server.healthCheck.initialDelaySeconds is the initial delays in seconds to start the health checks
@@ -487,7 +487,7 @@ agent:
 
   ## Tolerations for allowing pods to be scheduled on nodes with matching taints
   ## ref: https://kubernetes.io/docs/concepts/configuration/taint-and-toleration/
-  tolerations: {}
+  tolerations: []
 
 tests:
   # Whether or not to create test resources for use in Helm chart testing.
