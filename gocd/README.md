@@ -104,11 +104,11 @@ The following tables list the configurable parameters of the GoCD chart and thei
 | `server.ingress.pathType`                    | GoCD ingress path type.                                                                                                                              | `ImplementationSpecific`                              |
 | `server.ingress.extraPaths`                  | GoCD ingress extra paths to prepend to every host configuration.                                                                                     | `[]`                                                  |
 | `server.ingress.tls`                         | GoCD ingress TLS configuration.                                                                                                                      | `[]`                                                  |
-| `server.httpRoute.enabled`                   | Enable a Gateway API HTTPRoute for the GoCD server. Requires Gateway API CRDs and a compatible controller.                                           | `false`                                               |
+| `server.httpRoute.enabled`                   | Enable a Gateway API HTTPRoute for the GoCD server. Requires Gateway API v1.0+ CRDs and a compatible controller.                                     | `false`                                               |
 | `server.httpRoute.annotations`               | Annotations to add to the HTTPRoute.                                                                                                                 | `{}`                                                  |
-| `server.httpRoute.parentRefs`                | Gateway API parent references for the HTTPRoute.                                                                                                     | `[]`                                                  |
+| `server.httpRoute.parentRefs`                | Gateway API parent references for the HTTPRoute. At least one is required when the HTTPRoute is enabled.                                             | `[]`                                                  |
 | `server.httpRoute.hostnames`                 | Hostnames matched by the HTTPRoute.                                                                                                                  | `[]`                                                  |
-| `server.httpRoute.rules`                     | HTTPRoute rules, including matches and optional filters. The chart sets the backend to the GoCD server service.                                      | `[{matches: [{path: {type: PathPrefix, value: /}}]}]` |
+| `server.httpRoute.rules`                     | HTTPRoute rules, passed through as-is. `backendRefs` are always set to the GoCD server service, except on rules with a `RequestRedirect` filter.     | `[{matches: [{path: {type: PathPrefix, value: /}}]}]` |
 | `server.healthCheck.initialDelaySeconds`     | Initial delays in seconds to start the health checks. **Note**:GoCD server start up time.                                                            | `90`                                                  |
 | `server.healthCheck.periodSeconds`           | GoCD server health check interval period.                                                                                                            | `15`                                                  |
 | `server.healthCheck.failureThreshold`        | Number of unsuccessful attempts made to the GoCD server health check endpoint before restarting.                                                     | `10`                                                  |
@@ -121,6 +121,11 @@ The following tables list the configurable parameters of the GoCD chart and thei
 | `server.securityContext.fsGroup`             | The container supplementary group for all the GoCD server pods.                                                                                      | `0`                                                   |
 | `server.securityContext.fsGroupChangePolicy` | The policy for checking fsGroup permissions on GoCD server pods                                                                                      | `OnRootMismatch`                                      |
 | `server.sidecarContainers`                   | Sidecar containers to run alongside GoCD server.                                                                                                     | `[]`                                                  |
+
+**HTTPRoute notes:** set `sectionName` in `server.httpRoute.parentRefs` to attach only to your Gateway's HTTPS listener,
+otherwise the route also attaches to plain HTTP listeners. Rules using a `RequestRedirect` filter are supported, and are
+rendered without `backendRefs`. An HTTP to HTTPS redirect needs a separate route attached to the HTTP listener; 
+use your Gateway controller's redirect feature, or add a redirect HTTPRoute via `extraObjects`.
 
 #### Preconfiguring the GoCD Server
 

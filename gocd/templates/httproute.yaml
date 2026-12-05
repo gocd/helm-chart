@@ -1,4 +1,7 @@
-{{- if and .Values.server.enabled .Values.server.httpRoute.enabled -}}
+{{- if and .Values.server.enabled .Values.server.httpRoute.enabled }}
+{{- if not .Values.server.httpRoute.parentRefs }}
+{{- fail "server.httpRoute.parentRefs must reference at least one Gateway when server.httpRoute.enabled is true" }}
+{{- end }}
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -9,31 +12,34 @@ metadata:
     release: {{ .Release.Name | quote }}
     heritage: {{ .Release.Service | quote }}
     component: server
+  {{- with .Values.server.httpRoute.annotations }}
   annotations:
-    {{- range $key, $value := .Values.server.httpRoute.annotations }}
-      {{ $key }}: {{ $value | quote }}
-    {{- end }}
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
 spec:
   parentRefs:
     {{- toYaml .Values.server.httpRoute.parentRefs | nindent 4 }}
-  
   {{- with .Values.server.httpRoute.hostnames }}
   hostnames:
     {{- toYaml . | nindent 4 }}
   {{- end }}
-  
   rules:
     {{- range .Values.server.httpRoute.rules }}
-    - matches:
-        {{- toYaml .matches | nindent 8 }}
-      
-      {{- if .filters }}
-      filters:
-        {{- toYaml .filters | nindent 8 }}
-      {{- end }}
-      
-      backendRefs:
+    {{- $rule := omit . "backendRefs" }}
+    {{- /* Gateway API forbids backendRefs on rules with a RequestRedirect filter */}}
+    {{- $redirect := false }}
+    {{- range ($rule.filters | default list) }}
+    {{- if .requestRedirect }}{{ $redirect = true }}{{ end }}
+    {{- end }}
+    {{- if $redirect }}
+    - {{ toYaml $rule | indent 6 | trim }}
+    {{- else }}
+    - backendRefs:
         - name: {{ include "gocd.fullname" $ }}-server
           port: {{ $.Values.server.service.httpPort }}
+      {{- with $rule }}
+      {{- toYaml . | nindent 6 }}
+      {{- end }}
+    {{- end }}
     {{- end }}
 {{- end }}
