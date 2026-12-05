@@ -70,52 +70,62 @@ The following tables list the configurable parameters of the GoCD chart and thei
 
 ### GoCD Server
 
-| Parameter                                    | Description                                                                                                                                          | Default                                    |
-|----------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------|
-| `server.enabled`                             | Enable GoCD Server. Supported values are `true`, `false`. When enabled, the GoCD server deployment is done on helm install.                          | `true`                                     |
-| `server.annotations.deployment`              | GoCD server Deployment annotations.                                                                                                                  | `{}`                                       |
-| `server.annotations.pod`                     | GoCD server Pod annotations.                                                                                                                         | `{}`                                       |
-| `server.shouldPreconfigure`                  | Preconfigure GoCD Server to have a default elastic agent profile and Kubernetes elastic agent plugin settings. Supported values are `true`, `false`. | `true`                                     |
-| `server.preconfigureCommand`                 | Preconfigure GoCD Server with a custom command (shell,python, etc ...). Supported value is a list.                                                   | `["/bin/bash", "/preconfigure_server.sh"]` |
-| `server.preStop`                             | Perform cleanup and backup before stopping the gocd server. Supported value is a list.                                                               | `nil`                                      |
-| `server.terminationGracePeriodSeconds`       | Optional duration in seconds the gocd server pod needs to terminate gracefully.                                                                      | `nil`                                      |
-| `server.image.repository`                    | GoCD server image                                                                                                                                    | `docker.io/gocd/gocd-server`               |
-| `server.image.tag`                           | GoCD server image tag                                                                                                                                | `.Chart.appVersion`                        |
-| `server.image.pullPolicy`                    | Image pull policy                                                                                                                                    | `IfNotPresent`                             |
-| `server.image.pullSecrets`                   | Image pull secrets for private registries                                                                                                            | `[]`                                       |
-| `server.resources`                           | GoCD server resource requests and limits                                                                                                             | `{}`                                       |
-| `server.initContainers`                      | GoCD server init containers                                                                                                                          | `[]`                                       |
-| `server.priorityClassName`                   | GoCD server priority class                                                                                                                           | `nil`                                      |
-| `server.restartPolicy`                       | GoCD server restart policy                                                                                                                           | `Always`                                   |
-| `server.nodeSelector`                        | GoCD server nodeSelector for pod labels                                                                                                              | `{}`                                       |
-| `server.affinity`                            | GoCD server affinity                                                                                                                                 | `{}`                                       |
-| `server.tolerations`                         | GoCD server tolerations                                                                                                                              | `{}`                                       |
-| `server.env.goServerJvmOpts`                 | GoCD Server JVM arguments                                                                                                                            | `nil`                                      |
-| `server.env.extraEnvVars`                    | GoCD Server extra Environment variables                                                                                                              | `nil`                                      |
-| `server.service.type`                        | Type of GoCD server Kubernetes service                                                                                                               | `NodePort`                                 |
-| `server.service.loadBalancerSourceRanges`    | GoCD server service Load Balancer source IP ranges to whitelist                                                                                      | `nil`                                      |
-| `server.service.httpPort`                    | GoCD server service HTTP port                                                                                                                        | `8153`                                     |
-| `server.service.nodeHttpPort`                | GoCD server service node HTTP port. **Note**: A random nodePort will get assigned if not specified                                                   | `nil`                                      |
-| `server.ingress.enabled`                     | Enable/disable GoCD ingress. Allow traffic from outside the cluster via http. Do `kubectl describe ing` to get the public IP for access              | `true`                                     |
-| `server.ingress.ingressClassName`            | Ingress class that GoCD ingress should use                                                                                                           | `nil`                                      |
-| `server.ingress.hosts`                       | GoCD ingress hosts records.                                                                                                                          | `nil`                                      |
-| `server.ingress.annotations`                 | GoCD ingress annotations.                                                                                                                            | `{}`                                       |
-| `server.ingress.path`                        | GoCD ingress path.                                                                                                                                   | `/`                                        |
-| `server.ingress.pathType`                    | GoCD ingress path type.                                                                                                                              | `ImplementationSpecific`                   |
-| `server.ingress.extraPaths`                  | GoCD ingress extra paths to prepend to every host configuration.                                                                                     | `[]`                                       |
-| `server.ingress.tls`                         | GoCD ingress TLS configuration.                                                                                                                      | `[]`                                       |
-| `server.healthCheck.initialDelaySeconds`     | Initial delays in seconds to start the health checks. **Note**:GoCD server start up time.                                                            | `90`                                       |
-| `server.healthCheck.periodSeconds`           | GoCD server health check interval period.                                                                                                            | `15`                                       |
-| `server.healthCheck.failureThreshold`        | Number of unsuccessful attempts made to the GoCD server health check endpoint before restarting.                                                     | `10`                                       |
-| `server.hostAliases`                         | Aliases for IPs in /etc/hosts                                                                                                                        | `[]`                                       |
-| `server.security.ssh.enabled`                | Enable the use of SSH keys for GoCD server                                                                                                           | `false`                                    |
-| `server.security.ssh.secretName`             | The name of the secret holding the SSH keys                                                                                                          | `gocd-server-ssh`                          |
-| `server.security.ssh.defaultMode`            | Permissions of files in ~/.ssh directory                                                                                                             | `256`                                      |
-| `server.securityContext.runAsUser`           | The container user for all the GoCD server pods.                                                                                                     | `1000`                                     |
-| `server.securityContext.runAsGroup`          | The container group for all the GoCD server pods.                                                                                                    | `0`                                        |
-| `server.securityContext.fsGroup`             | The container supplementary group for all the GoCD server pods.                                                                                      | `0`                                        |
-| `server.securityContext.fsGroupChangePolicy` | The policy for checking fsGroup permissions on GoCD server pods                                                                                      | `OnRootMismatch`                           |
-| `server.sidecarContainers`                   | Sidecar containers to run alongside GoCD server.                                                                                                     | `[]`                                       |
+| Parameter                                    | Description                                                                                                                                          | Default                                               |
+|----------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------|
+| `server.enabled`                             | Enable GoCD Server. Supported values are `true`, `false`. When enabled, the GoCD server deployment is done on helm install.                          | `true`                                                |
+| `server.annotations.deployment`              | GoCD server Deployment annotations.                                                                                                                  | `{}`                                                  |
+| `server.annotations.pod`                     | GoCD server Pod annotations.                                                                                                                         | `{}`                                                  |
+| `server.shouldPreconfigure`                  | Preconfigure GoCD Server to have a default elastic agent profile and Kubernetes elastic agent plugin settings. Supported values are `true`, `false`. | `true`                                                |
+| `server.preconfigureCommand`                 | Preconfigure GoCD Server with a custom command (shell,python, etc ...). Supported value is a list.                                                   | `["/bin/bash", "/preconfigure_server.sh"]`            |
+| `server.preStop`                             | Perform cleanup and backup before stopping the gocd server. Supported value is a list.                                                               | `nil`                                                 |
+| `server.terminationGracePeriodSeconds`       | Optional duration in seconds the gocd server pod needs to terminate gracefully.                                                                      | `nil`                                                 |
+| `server.image.repository`                    | GoCD server image                                                                                                                                    | `docker.io/gocd/gocd-server`                          |
+| `server.image.tag`                           | GoCD server image tag                                                                                                                                | `.Chart.appVersion`                                   |
+| `server.image.pullPolicy`                    | Image pull policy                                                                                                                                    | `IfNotPresent`                                        |
+| `server.image.pullSecrets`                   | Image pull secrets for private registries                                                                                                            | `[]`                                                  |
+| `server.resources`                           | GoCD server resource requests and limits                                                                                                             | `{}`                                                  |
+| `server.initContainers`                      | GoCD server init containers                                                                                                                          | `[]`                                                  |
+| `server.priorityClassName`                   | GoCD server priority class                                                                                                                           | `nil`                                                 |
+| `server.restartPolicy`                       | GoCD server restart policy                                                                                                                           | `Always`                                              |
+| `server.nodeSelector`                        | GoCD server nodeSelector for pod labels                                                                                                              | `{}`                                                  |
+| `server.affinity`                            | GoCD server affinity                                                                                                                                 | `{}`                                                  |
+| `server.tolerations`                         | GoCD server tolerations                                                                                                                              | `{}`                                                  |
+| `server.env.goServerJvmOpts`                 | GoCD Server JVM arguments                                                                                                                            | `nil`                                                 |
+| `server.env.extraEnvVars`                    | GoCD Server extra Environment variables                                                                                                              | `nil`                                                 |
+| `server.service.type`                        | Type of GoCD server Kubernetes service                                                                                                               | `NodePort`                                            |
+| `server.service.loadBalancerSourceRanges`    | GoCD server service Load Balancer source IP ranges to whitelist                                                                                      | `nil`                                                 |
+| `server.service.httpPort`                    | GoCD server service HTTP port                                                                                                                        | `8153`                                                |
+| `server.service.nodeHttpPort`                | GoCD server service node HTTP port. **Note**: A random nodePort will get assigned if not specified                                                   | `nil`                                                 |
+| `server.ingress.enabled`                     | Enable/disable GoCD ingress. Allow traffic from outside the cluster via http. Do `kubectl describe ing` to get the public IP for access              | `true`                                                |
+| `server.ingress.ingressClassName`            | Ingress class that GoCD ingress should use                                                                                                           | `nil`                                                 |
+| `server.ingress.hosts`                       | GoCD ingress hosts records.                                                                                                                          | `nil`                                                 |
+| `server.ingress.annotations`                 | GoCD ingress annotations.                                                                                                                            | `{}`                                                  |
+| `server.ingress.path`                        | GoCD ingress path.                                                                                                                                   | `/`                                                   |
+| `server.ingress.pathType`                    | GoCD ingress path type.                                                                                                                              | `ImplementationSpecific`                              |
+| `server.ingress.extraPaths`                  | GoCD ingress extra paths to prepend to every host configuration.                                                                                     | `[]`                                                  |
+| `server.ingress.tls`                         | GoCD ingress TLS configuration.                                                                                                                      | `[]`                                                  |
+| `server.httpRoute.enabled`                   | Enable a Gateway API HTTPRoute for the GoCD server. Requires Gateway API v1.0+ CRDs and a compatible controller.                                     | `false`                                               |
+| `server.httpRoute.annotations`               | Annotations to add to the HTTPRoute.                                                                                                                 | `{}`                                                  |
+| `server.httpRoute.parentRefs`                | Gateway API parent references for the HTTPRoute. At least one is required when the HTTPRoute is enabled.                                             | `[]`                                                  |
+| `server.httpRoute.hostnames`                 | Hostnames matched by the HTTPRoute.                                                                                                                  | `[]`                                                  |
+| `server.httpRoute.rules`                     | HTTPRoute rules, passed through as-is. `backendRefs` are always set to the GoCD server service, except on rules with a `RequestRedirect` filter.     | `[{matches: [{path: {type: PathPrefix, value: /}}]}]` |
+| `server.healthCheck.initialDelaySeconds`     | Initial delays in seconds to start the health checks. **Note**:GoCD server start up time.                                                            | `90`                                                  |
+| `server.healthCheck.periodSeconds`           | GoCD server health check interval period.                                                                                                            | `15`                                                  |
+| `server.healthCheck.failureThreshold`        | Number of unsuccessful attempts made to the GoCD server health check endpoint before restarting.                                                     | `10`                                                  |
+| `server.hostAliases`                         | Aliases for IPs in /etc/hosts                                                                                                                        | `[]`                                                  |
+| `server.security.ssh.enabled`                | Enable the use of SSH keys for GoCD server                                                                                                           | `false`                                               |
+| `server.security.ssh.secretName`             | The name of the secret holding the SSH keys                                                                                                          | `gocd-server-ssh`                                     |
+| `server.security.ssh.defaultMode`            | Permissions of files in ~/.ssh directory                                                                                                             | `256`                                                 |
+| `server.securityContext.runAsUser`           | The container user for all the GoCD server pods.                                                                                                     | `1000`                                                |
+| `server.securityContext.runAsGroup`          | The container group for all the GoCD server pods.                                                                                                    | `0`                                                   |
+| `server.securityContext.fsGroup`             | The container supplementary group for all the GoCD server pods.                                                                                      | `0`                                                   |
+| `server.securityContext.fsGroupChangePolicy` | The policy for checking fsGroup permissions on GoCD server pods                                                                                      | `OnRootMismatch`                                      |
+| `server.sidecarContainers`                   | Sidecar containers to run alongside GoCD server.                                                                                                     | `[]`                                                  |
+
+**HTTPRoute notes:** set `sectionName` in `server.httpRoute.parentRefs` to attach only to your Gateway's HTTPS listener,
+otherwise the route also attaches to plain HTTP listeners. Rules using a `RequestRedirect` filter are supported, and are
+rendered without `backendRefs`. An HTTP to HTTPS redirect needs a separate route attached to the HTTP listener; 
+use your Gateway controller's redirect feature, or add a redirect HTTPRoute via `extraObjects`.
 
 #### Preconfiguring the GoCD Server
 
@@ -492,6 +502,38 @@ A basic [chart test](https://helm.sh/docs/topics/chart_tests/) is included in th
 | `tests.batsImage`        | Container image containing [BATS](https://github.com/bats-core/bats-core) binaries, required for testing. | `docker.io/bats/bats:tag`          |
 | `tests.curlImage`        | Container image that will run the tests; supplying curl, and able to run BATS.                            | `docker.io/chainguard/bash:latest` |
 | `tests.imagePullSecrets` | Image pull secrets for private registries                                                                 | `[]`                               |
+
+### Extra Objects
+
+| Parameter      | Description                                                                                                                                                                        | Default |
+|----------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------|
+| `extraObjects` | List of additional Kubernetes manifests to deploy. Each entry may be a YAML map or a string, renders as a separate document, and is rendered with `tpl` using the chart's context. | `[]`    |
+
+Example:
+
+```yaml
+extraObjects:
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: "{{ .Release.Name }}-my-config"
+    data:
+      serverPort: "{{ .Values.server.service.httpPort }}"
+```
+
+Templated values inside map-form entries always render as strings (e.g. `replicas: "{{ .Values.x }}"` becomes `replicas: '3'`). When a templated value needs to render as another type, use the string form for that entry instead:
+
+```yaml
+extraObjects:
+  - |
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: {{ .Release.Name }}-my-deployment
+    spec:
+      replicas: {{ .Values.agent.replicaCount }}
+      ...
+```
 
 # Adding plugins
 

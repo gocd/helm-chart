@@ -185,6 +185,29 @@ server:
     #  - secretName: ci-example-tls
     #    hosts:
     #      - ci.example.com
+  # Gateway API HTTPRoute for the GoCD server. Requires the Gateway API CRDs and a compatible controller.
+  httpRoute:
+    # server.httpRoute.enabled is the toggle to enable/disable a GoCD Server HTTPRoute
+    enabled: false
+    annotations: {}
+    # Gateway(s) to attach the route to. At least one is required when enabled.
+    parentRefs: []
+    #  - name: private-gateway
+    #    namespace: kgateway-system
+    #    # Attach only to the HTTPS listener; otherwise the route attaches to all compatible listeners,
+    #    # including plain HTTP ones.
+    #    sectionName: https
+    hostnames: []
+    #  - ci.example.com
+    # Each rule is passed through as-is (matches, filters, timeouts, etc), except for backendRefs, which are
+    # always set to the GoCD server service (or omitted for rules with a RequestRedirect filter).
+    rules:
+      - matches:
+          - path:
+              type: PathPrefix
+              value: /
+        # timeouts:
+        #   request: 300s
 
   persistence:
     # server.persistence.enabled is the toggle for server volume persistence.
@@ -479,3 +502,22 @@ tests:
   # See https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
   imagePullSecrets: []
 #    - name: registryKeySecretName
+
+# Deploy extra objects not natively included in the chart.
+# Entries are rendered through `tpl`, so they can use Helm templating and the chart's values. Entries may be
+# either YAML maps or strings; use the string form when a templated value must render as a non-string type
+# (e.g. an integer), since templated values in map form are always rendered as quoted strings.
+extraObjects: []
+#  - apiVersion: v1
+#    kind: ConfigMap
+#    metadata:
+#      name: "{{ .Release.Name }}-my-config"
+#    data:
+#      key: value
+#  - |
+#    apiVersion: v1
+#    kind: ConfigMap
+#    metadata:
+#      name: {{ .Release.Name }}-another-config
+#    data:
+#      port: "{{ .Values.server.service.httpPort }}"
