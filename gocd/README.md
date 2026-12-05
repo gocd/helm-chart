@@ -18,7 +18,7 @@ To quickly build your first pipeline while learning key GoCD concepts, visit the
 - Helm 3
 - Kubernetes 1.20+ (we actively test against all versions in active (non-extended) support by cloud providers) 
 - PV provisioner support in the underlying infrastructure
-- LoadBalancer support or Ingress Controller
+- Gateway API Controller, Ingress Controller or LoadBalancer support
 
 ## Installing the Chart
 
@@ -566,47 +566,19 @@ env:
 - An optional sha256 checksum can be appended to the value after an `@` which will cause the plugin integrity to be verified upon download before installation. This is not considered part of the URL and will not be sent to the relevant web server. This can catch broken downloads, MITM attacks and other supply chain vulnerabilities if consuming public plugin releases, and is considered best practice.
 - If you are adding a plugin to an existing Go server, it will result in a new Go server pod being created that has the plugin installed and running.
 
-# Ingress
+# Traffic Ingress
 
-On a Kubernetes cluster, ingress is responsible for accepting incoming requests and forwarding them to the appropriate service in the backend.
-The ingress controller acts as a reverse proxy in front of the GoCD server. The GoCD agents within the cluster can bypass ingress and connect to the service directly.
-GoCD agents outside of the Kubernetes cluster may connect to the GoCD server via the Ingress or LoadBalancer.
+On a Kubernetes cluster, a Gateway or Ingress controller is normally responsible for accepting incoming requests and forwarding them to the appropriate service in the backend.
+Such a controller acts as a reverse proxy in front of the GoCD server, usually responsible for terminating TLS. The GoCD agents within the cluster can bypass Gateway `HTTPRoute`s or `Ingress` definitions and connect to the service directly if permitted by network policy, however doing so this way will normally be unencrypted, since GoCD does not terminate TLS itself (when running in a cluster without a relevant service mesh implementation)
+GoCD agents outside of the Kubernetes cluster may connect to the GoCD server via Gateway `HTTPRoute`, `Ingress` controllers or `LoadBalancer`s the same way as normal user traffic flows, or via `HTTPRoute` or `Ingress` definitions that impose different timeouts, rate limits or other restrictions for user vs agent traffic to the server.
 
-You can secure an Ingress by specifying a `secret` that contains a TLS private key and certificate [here](https://github.com/helm/charts/blob/master/stable/gocd/values.yaml#L157).
-Please refer to [Ingress documentation](https://kubernetes.io/docs/concepts/services-networking/ingress/#tls) about how to configure TLS.
-Many ingress controllers make configuring TLS easy with the use of annotations. You can use ingress annotations to configure some of the TLS parameters like a managed SSL certificate, redirecting http to https, etc.
+Since `Ingress` is deprecated and frozen within Kubernetes, users are recommended to migrate to use of the `Gateway` API.
 
-| Parameter                                     | Description                                                                                   |
-|-----------------------------------------------|-----------------------------------------------------------------------------------------------|
-| `ingress.kubernetes.io/force-ssl-redirect`    | Redirect non-TLS requests to TLS even when TLS is not configured.                             |
-| `kubernetes.io/ingress.allow-http`            | Whether to accept non-TLS HTTP connections. Supported on GCE. Default: true                   |
-| `alb.ingress.kubernetes.io/backend-protocol`  | Specifies the protocol used when route traffic to pods on EKS.                                |
-| `ingress.kubernetes.io/proxy-pass-params`     | Parameters for proxy-pass directives.                                                         |
-| `kubernetes.io/ingress.global-static-ip-name` | Name of the static global IP address in GCP to use when provisioning the HTTPS load balancer. |
-| `networking.gke.io/managed-certificates`      | Name of the ManagedCertificate on GCP                                                         |
-| `alb.ingress.kubernetes.io/certificate-arn`   | Certificate arn on AWS Cert Manager                                                           |
+- when using the Gateway API refer to [Gateway documentation](https://gateway-api.sigs.k8s.io/guides/user-guides/tls/) to configure TLS/HTTPS to front your server.
+- when using Ingress you can specify a `secret` that contains a TLS private key and certificate within the chart's values.yaml.
+Please refer to [Ingress documentation](https://kubernetes.io/docs/concepts/services-networking/ingress/#tls). Many ingress controllers make configuring TLS easier with the use of annotations. You can use ingress annotations to configure some of the TLS parameters like a managed SSL certificate, redirecting http to https, etc.
 
-Popular managed Kubernetes offerings like GKE, EKS, AKS etc provide a default ingress controller which supports many more annotations.
-
-| Ingress Controller | Annotations                                                                                                                   |
-|--------------------|-------------------------------------------------------------------------------------------------------------------------------|
-| AWS ALB            | https://kubernetes-sigs.github.io/aws-alb-ingress-controller/guide/ingress/annotation/                                        |
-| GCE                | https://cloud.google.com/kubernetes-engine/docs/how-to/load-balance-ingress                                                   |
-| AKS                | https://github.com/Azure/application-gateway-kubernetes-ingress/blob/master/docs/annotations.md#list-of-supported-annotations |
-| Traefik            | https://docs.traefik.io/v1.6/configuration/backends/kubernetes/#general-annotations                                           |
-| Nginx              | https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/                                        |
-
-For GoCD, annotations can be configured [here](https://github.com/helm/charts/blob/master/stable/gocd/values.yaml#L154)
-
-# TLS for GoCD
-
-As part of GoCD Release v20.2.0, GoCD changed how it handles SSL support. If you are upgrading to GoCD 20.2.0 or above, agents will have to be reconfigured to connect to the server. Know more about the GoCD SSL/TLS changes [here](https://github.com/gocd/gocd/issues/7872).
-
-To set up TLS for GoCD, system admins will be required to front the GoCD server with a reverse proxy that supports TLS (like Apache, NGINX). Any existing agents that are using TLS, can connect to this reverse proxy. Reverse proxies have the advantage that they make it a lot easier and more convenient to setup and configure various TLS connection parameters. Refer the [GoCD documentation](https://docs.gocd.org/current/installation/configure-reverse-proxy.html) to setup a reverse proxy.
-
-The GoCD agents within the cluster can bypass ingress and connect to the service directly via the 8153 port.
-
-GoCD agents outside of the Kubernetes cluster may connect to the GoCD server via the http(s) port exposed by the ingress or, via the load balancer if the GoCD service type is `LoadBalancer`.
+Popular managed Kubernetes offerings like GKE, EKS, AKS etc provide default gateway and ingress controllers which support many different approaches for configuring HTTPS/TLS. The chart generally assumes such a controller will have pre-configured and available for your GoCD server to use.
 
 # License
 
