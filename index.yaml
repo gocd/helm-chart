@@ -3,6 +3,61 @@ entries:
   gocd:
   - annotations:
       artifacthub.io/category: integration-delivery
+      artifacthub.io/changes: |
+        - kind: changed
+          description: "Publish release notes to GitHub releases and the Artifact Hub changelog (thanks to @chadlwilson)"
+        - kind: fixed
+          description: "Artifact Hub image references to use the published `v`-prefixed tags (thanks to @chadlwilson)"
+      artifacthub.io/images: |
+        - name: gocd-server
+          image: docker.io/gocd/gocd-server:v26.2.0
+          platforms:
+            - linux/amd64
+            - linux/arm64
+        - name: gocd-agent-wolfi (optional)
+          image: docker.io/gocd/gocd-agent-wolfi:v26.2.0
+          platforms:
+            - linux/amd64
+            - linux/arm64
+      artifacthub.io/license: Apache-2.0
+      artifacthub.io/links: |
+        - name: Documentation
+          url: https://docs.gocd.org/current/
+        - name: GoCD on Kubernetes
+          url: https://docs.gocd.org/current/gocd_on_kubernetes/
+        - name: Support (GitHub Discussions)
+          url: https://github.com/gocd/gocd/discussions
+    apiVersion: v1
+    appVersion: 26.2.0
+    created: "2026-12-05T06:23:54.640745235Z"
+    description: GoCD is an open-source continuous delivery server to model and visualize
+      complex workflows with ease.
+    digest: 53ab1e738d75789f49a7942a3adab282a6c7003ae6590ab71ee30caeeac71adf
+    home: https://www.gocd.org/
+    icon: https://gocd.github.io/assets/images/go-icon-black-192x192.png
+    keywords:
+    - gocd
+    - ci
+    - cd
+    - ci/cd
+    - continuous-integration
+    - continuous-delivery
+    - continuous-deployment
+    - continuous-testing
+    maintainers:
+    - email: chad.lee.wilson@gmail.com
+      name: chadlwilson
+    - email: arvind@thoughtworks.com
+      name: arvindsv
+    name: gocd
+    sources:
+    - https://github.com/gocd/gocd/tree/26.2.0
+    - https://github.com/gocd/helm-chart/tree/gocd-2.20.2/gocd
+    urls:
+    - https://github.com/gocd/helm-chart/releases/download/gocd-2.20.2/gocd-2.20.2.tgz
+    version: 2.20.2
+  - annotations:
+      artifacthub.io/category: integration-delivery
       artifacthub.io/images: |
         - name: gocd-server
           image: docker.io/gocd/gocd-server:26.2.0
@@ -5698,4 +5753,4 @@ entries:
     urls:
     - https://github.com/gocd/helm-chart/releases/download/1.0.0/gocd-1.0.0.tgz
     version: 1.0.0
-generated: "2026-12-05T05:51:55.397152448Z"
+generated: "2026-12-05T06:23:54.641369625Z"
