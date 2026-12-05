@@ -142,7 +142,7 @@ server:
     #  server.env.extraEnvVars is the list of environment variables passed to GoCD Server
     extraEnvVars:
       - name: GOCD_PLUGIN_INSTALL_kubernetes-elastic-agents
-        value: https://github.com/gocd/kubernetes-elastic-agents/releases/download/v5.1.0-803/kubernetes-elastic-agent-5.1.0-803.jar
+        value: https://github.com/gocd/kubernetes-elastic-agents/releases/download/v5.1.0-803/kubernetes-elastic-agent-5.1.0-803.jar@00008453e89fc292d76ca7687d0b4a515e7f7f03bc1017551c33e61c810aca3d
   service:
     # server.service.type is the GoCD Server service type
     type: "NodePort"
