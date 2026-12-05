@@ -1,5 +1,6 @@
 ### 2.20.1
 * Add a `gocd.labels` template helper, usable from `extraObjects` to apply the chart's standard labels (thanks to @chadlwilson)
+* Add Kubernetes recommended labels (`app.kubernetes.io/*`) to all resources and support `commonLabels` (thanks to @chadlwilson)
 ### 2.20.0
 * Add generic escape hatch to deploy additional objects (thanks to @12345ieee & @chadlwilson)
 * Add a HTTPRoute implementation (thanks to @12345ieee & @chadlwilson)

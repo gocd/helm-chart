@@ -5,10 +5,7 @@ kind: Job
 metadata:
   name: "{{ template "gocd.fullname" . }}-test"
   labels:
-    app: {{ template "gocd.name" . }}
-    chart: "{{ .Chart.Name }}-{{ .Chart.Version }}"
-    release: {{ .Release.Name | quote }}
-    heritage: {{ .Release.Service | quote }}
+    {{- include "gocd.labelsFor" (dict "context" . "component" "test") | nindent 4 }}
   annotations:
     "helm.sh/hook": test
 spec:

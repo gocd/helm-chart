@@ -503,6 +503,18 @@ A basic [chart test](https://helm.sh/docs/topics/chart_tests/) is included in th
 | `tests.curlImage`        | Container image that will run the tests; supplying curl, and able to run BATS.                            | `docker.io/chainguard/bash:latest` |
 | `tests.imagePullSecrets` | Image pull secrets for private registries                                                                 | `[]`                               |
 
+### Labels
+
+| Parameter      | Description                                                                                                                                                | Default |
+|----------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|---------|
+| `commonLabels` | Labels to add to all resources created by the chart, including pods and the default elastic agent profile created when `server.shouldPreconfigure` is set. | `{}`    |
+
+Resources carry the [Kubernetes recommended labels](https://kubernetes.io/docs/concepts/overview/working-with-objects/common-labels/) alongside the chart's legacy labels, which selectors currently use.
+
+Labels set by the chart take precedence over `server/agent.deployment.labels` and `server/agent.pod.labels`, which in turn take precedence over `commonLabels`.
+
+`commonLabels` are not applied to objects you supply verbatim: `extraObjects` (use `{{ include "gocd.labels" . }}` in a string-form entry to apply all chart labels, including `commonLabels`), `agent.persistence.volumeClaimTemplates` (immutable on existing StatefulSets) and `extraVolumes`.
+
 ### Extra Objects
 
 | Parameter      | Description                                                                                                                                                                        | Default |

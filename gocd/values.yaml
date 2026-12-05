@@ -116,8 +116,8 @@ server:
   # specify restart policy for server
   restartPolicy: Always
 
-  ## Additional GoCD server pod labels
-  ## ref: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
+  ## Node labels for GoCD server pod assignment
+  ## ref: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#nodeselector
   nodeSelector: {}
 
   ## Affinity for assigning pods to specific nodes
@@ -477,8 +477,8 @@ agent:
   #   - "example.com"
   #   - "www.example.com"
 
-  ## Additional GoCD agent pod labels
-  ## ref: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
+  ## Node labels for GoCD agent pod assignment
+  ## ref: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#nodeselector
   nodeSelector: {}
 
   ## Affinity for assigning pods to specific nodes
@@ -502,6 +502,12 @@ tests:
   # See https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
   imagePullSecrets: []
 #    - name: registryKeySecretName
+
+# Labels to add to all resources created by the chart, including pods and the default elastic agent profile.
+# Not applied to extraObjects (see gocd.labels below), volumeClaimTemplates or extraVolumes.
+# Labels set by the chart itself, and more specific labels (e.g. server.pod.labels) take precedence.
+commonLabels: {}
+#  team: platform
 
 # Deploy extra objects not natively included in the chart.
 # Entries are rendered through `tpl`, so they can use Helm templating and the chart's values. Entries may be

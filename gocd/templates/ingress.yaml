@@ -5,8 +5,7 @@ kind: Ingress
 metadata:
   name: {{ template "gocd.fullname" . }}-server
   labels:
-    {{- include "gocd.labels" . | nindent 4 }}
-    component: server
+    {{- include "gocd.labelsFor" (dict "context" . "component" "server") | nindent 4 }}
   annotations:
     {{- range $key, $value := .Values.server.ingress.annotations }}
       {{ $key }}: {{ $value | quote }}

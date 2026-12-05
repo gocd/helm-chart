@@ -4,7 +4,7 @@ kind: ConfigMap
 metadata:
   name: {{ template "gocd.fullname" . }}
   labels:
-    {{- include "gocd.labels" . | nindent 4 }}
+    {{- include "gocd.labelsFor" (dict "context" . "component" "server") | nindent 4 }}
 data:
   preconfigure_server.sh: |-
     #!/bin/bash
@@ -56,11 +56,11 @@ data:
         "properties": [
           {
             "key": "Image",
-            "value": "{{ .Values.agent.image.repository }}:v{{ .Chart.AppVersion }}"
+            "value": "{{ .Values.agent.image.repository }}:{{ include "gocd.imageTag" (dict "context" . "image" .Values.agent.image) }}"
           },
           {
             "key": "PodConfiguration",
-            "value": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: gocd-agent-{{ `{{ POD_POSTFIX }}` }}\n  labels:\n    app: web\nspec:\n  serviceAccountName: {{ template "gocd.agentServiceAccountName" . }}\n  containers:\n    - name: gocd-agent-container-{{ `{{ CONTAINER_POSTFIX }}` }}\n      image: {{ .Values.agent.image.repository }}:v{{ .Chart.AppVersion }}"
+            "value": {{ include "gocd.elasticAgentPodConfiguration" . | toJson }}
           },
           {
             "key": "PodSpecType",

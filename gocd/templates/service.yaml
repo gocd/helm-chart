@@ -8,8 +8,7 @@ metadata:
       {{ $key }}: {{ $value | quote }}
     {{- end }}
   labels:
-    {{- include "gocd.labels" . | nindent 4 }}
-    component: server
+    {{- include "gocd.labelsFor" (dict "context" . "component" "server") | nindent 4 }}
 spec:
   type: {{ .Values.server.service.type }}
   {{ if .Values.server.service.loadBalancerSourceRanges }}

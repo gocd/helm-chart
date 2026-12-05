@@ -4,8 +4,7 @@ kind: PersistentVolumeClaim
 metadata:
   name: {{ template "gocd.fullname" . }}-agent
   labels:
-    {{- include "gocd.labels" . | nindent 4 }}
-    component: agent
+    {{- include "gocd.labelsFor" (dict "context" . "component" "agent") | nindent 4 }}
 spec:
   accessModes:
     - {{ .Values.agent.persistence.accessMode | quote }}

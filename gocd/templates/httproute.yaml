@@ -7,8 +7,7 @@ kind: HTTPRoute
 metadata:
   name: {{ template "gocd.fullname" . }}-server
   labels:
-    {{- include "gocd.labels" . | nindent 4 }}
-    component: server
+    {{- include "gocd.labelsFor" (dict "context" . "component" "server") | nindent 4 }}
   {{- with .Values.server.httpRoute.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}

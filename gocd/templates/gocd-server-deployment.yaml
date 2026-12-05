@@ -4,11 +4,7 @@ kind: Deployment
 metadata:
   name: {{ template "gocd.fullname" . }}-server
   labels:
-    {{- include "gocd.labels" . | nindent 4 }}
-    component: server
-    {{- with .Values.server.deployment.labels }}
-{{ toYaml . | indent 4 }}
-    {{- end }}
+    {{- include "gocd.labelsFor" (dict "context" . "component" "server" "extra" .Values.server.deployment.labels) | nindent 4 }}
   annotations:
   {{- range $key, $value := .Values.server.annotations.deployment }}
     {{ $key }}: {{ $value | quote }}
@@ -25,12 +21,7 @@ spec:
   template:
     metadata:
       labels:
-        app: {{ template "gocd.name" . }}
-        release: {{ .Release.Name | quote }}
-        component: server
-        {{- with .Values.server.pod.labels }}
-{{ toYaml . | indent 8 }}
-        {{- end }}
+        {{- include "gocd.labelsFor" (dict "context" . "component" "server" "pod" true "extra" .Values.server.pod.labels) | nindent 8 }}
       annotations:
       {{- range $key, $value := .Values.server.annotations.pod }}
         {{ $key }}: {{ $value | quote }}
@@ -77,11 +68,7 @@ spec:
 {{ toYaml .Values.server.sidecarContainers | indent 8 }}
       {{- end }}
         - name: {{ template "gocd.name" . }}-server
-          {{- if .Values.server.image.tag }}
-          image: "{{ .Values.server.image.repository }}:{{ .Values.server.image.tag }}"
-          {{- else }}
-          image: "{{ .Values.server.image.repository }}:v{{ .Chart.AppVersion }}"
-          {{- end }}
+          image: "{{ .Values.server.image.repository }}:{{ include "gocd.imageTag" (dict "context" . "image" .Values.server.image) }}"
           imagePullPolicy: {{ .Values.server.image.pullPolicy }}
           env:
             {{- if .Values.server.env.goServerJvmOpts }}

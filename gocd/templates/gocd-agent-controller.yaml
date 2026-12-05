@@ -4,11 +4,7 @@ kind: {{ .Values.agent.kind }}
 metadata:
   name: {{ template "gocd.fullname" . }}-agent
   labels:
-    {{- include "gocd.labels" . | nindent 4 }}
-    component: agent
-    {{- with .Values.agent.deployment.labels }}
-{{ toYaml . | indent 4 }}
-    {{- end }}
+    {{- include "gocd.labelsFor" (dict "context" . "component" "agent" "extra" .Values.agent.deployment.labels) | nindent 4 }}
   annotations:
   {{- range $key, $value := .Values.agent.annotations.deployment }}
     {{ $key }}: {{ $value | quote }}
@@ -39,12 +35,7 @@ spec:
   template:
     metadata:
       labels:
-        app: {{ template "gocd.name" . }}
-        release: {{ .Release.Name | quote }}
-        component: agent
-        {{- with .Values.agent.pod.labels }}
-{{ toYaml . | indent 8 }}
-        {{- end }}
+        {{- include "gocd.labelsFor" (dict "context" . "component" "agent" "pod" true "extra" .Values.agent.pod.labels) | nindent 8 }}
       annotations:
       {{- range $key, $value := .Values.agent.annotations.pod }}
         {{ $key }}: {{ $value | quote }}
@@ -83,11 +74,7 @@ spec:
       {{- end }}
       containers:
         - name: {{ template "gocd.name" . }}-agent
-          {{- if .Values.agent.image.tag }}
-          image: "{{ .Values.agent.image.repository }}:{{ .Values.agent.image.tag }}"
-          {{- else }}
-          image: "{{ .Values.agent.image.repository }}:v{{ .Chart.AppVersion }}"
-          {{- end }}
+          image: "{{ .Values.agent.image.repository }}:{{ include "gocd.imageTag" (dict "context" . "image" .Values.agent.image) }}"
           imagePullPolicy: {{ .Values.agent.image.pullPolicy }}
           resources:
 {{ toYaml .Values.agent.resources | indent 12 }}
