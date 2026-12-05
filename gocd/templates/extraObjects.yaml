@@ -1,4 +1,8 @@
-{{- range $name, $object := .Values.extraObjects }}
+{{- range .Values.extraObjects }}
 ---
-{{ tpl (toYaml .) $ }}
+{{ if typeIs "string" . }}
+{{- tpl . $ | trim }}
+{{- else }}
+{{- tpl (toYaml .) $ | trim }}
+{{- end }}
 {{- end }}

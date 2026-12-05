@@ -500,9 +500,35 @@ A basic [chart test](https://helm.sh/docs/topics/chart_tests/) is included in th
 
 ### Extra Objects
 
-| Parameter      | Description                                                                                                                                                  | Default |
-|----------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|---------|
-| `extraObjects` | Map of additional Kubernetes manifests to deploy. Each entry renders as a separate document and supports Helm templating with the chart's template context. | `{}`    |
+| Parameter      | Description                                                                                                                                                                        | Default |
+|----------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------|
+| `extraObjects` | List of additional Kubernetes manifests to deploy. Each entry may be a YAML map or a string, renders as a separate document, and is rendered with `tpl` using the chart's context. | `[]`    |
+
+Example:
+
+```yaml
+extraObjects:
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: "{{ .Release.Name }}-my-config"
+    data:
+      serverPort: "{{ .Values.server.service.httpPort }}"
+```
+
+Templated values inside map-form entries always render as strings (e.g. `replicas: "{{ .Values.x }}"` becomes `replicas: '3'`). When a templated value needs to render as another type, use the string form for that entry instead:
+
+```yaml
+extraObjects:
+  - |
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: {{ .Release.Name }}-my-deployment
+    spec:
+      replicas: {{ .Values.agent.replicaCount }}
+      ...
+```
 
 # Adding plugins
 

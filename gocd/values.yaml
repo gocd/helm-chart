@@ -494,12 +494,20 @@ tests:
 #    - name: registryKeySecretName
 
 # Deploy extra objects not natively included in the chart.
-# The contents are retemplated, so it's possible to use values
-extraObjects: {}
-  # myConfigMap:
-  #   apiVersion: v1
-  #   kind: ConfigMap
-  #   metadata:
-  #     name: my-config
-  #   data:
-  #     key: value
+# Entries are rendered through `tpl`, so they can use Helm templating and the chart's values. Entries may be
+# either YAML maps or strings; use the string form when a templated value must render as a non-string type
+# (e.g. an integer), since templated values in map form are always rendered as quoted strings.
+extraObjects: []
+#  - apiVersion: v1
+#    kind: ConfigMap
+#    metadata:
+#      name: "{{ .Release.Name }}-my-config"
+#    data:
+#      key: value
+#  - |
+#    apiVersion: v1
+#    kind: ConfigMap
+#    metadata:
+#      name: {{ .Release.Name }}-another-config
+#    data:
+#      port: "{{ .Values.server.service.httpPort }}"
