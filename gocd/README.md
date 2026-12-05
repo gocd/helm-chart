@@ -502,10 +502,10 @@ The environment variable name must have GOCD_PLUGIN_INSTALL prefixed to it like 
 env:
   extraEnvVars:
     - name: GOCD_PLUGIN_INSTALL_email-notifier
-      value: https://github.com/gocd-contrib/email-notifier/releases/download/v0.3-68-exp/email-notifier-0.3-68.jar
+      value: https://github.com/gocd-contrib/email-notifier/releases/download/v0.3-68-exp/email-notifier-0.3-68.jar@expected-sha256-sum
 ```
 - Make sure to add the link of the release you want to use before applying the values.
-
+- An optional sha256 checksum can be appended to the value after an `@` which will cause the plugin integrity to be verified upon download before installation. This is not considered part of the URL and will not be sent to the relevant web server. This can catch broken downloads, MITM attacks and other supply chain vulnerabilities if consuming public plugin releases, and is considered best practice.
 - If you are adding a plugin to an existing Go server, it will result in a new Go server pod being created that has the plugin installed and running.
 
 # Ingress
