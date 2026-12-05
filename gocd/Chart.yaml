@@ -26,8 +26,10 @@ annotations:
   artifacthub.io/license: Apache-2.0
   artifacthub.io/category: integration-delivery
   artifacthub.io/links: |
+    - name: GoCD on Kubernetes
+      url: https://www.gocd.org/kubernetes/
     - name: Documentation
-      url: https://docs.gocd.org/current/
+      url: https://docs.gocd.org/current/gocd_on_kubernetes/introduction.html
     - name: Issue Tracker
       url: https://github.com/gocd/helm-chart/issues
   artifacthub.io/images: |
