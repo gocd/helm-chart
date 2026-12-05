@@ -50,6 +50,9 @@ jobs:
             echo "changed=true" >> $GITHUB_OUTPUT
           fi
 
+      - name: Check CHANGELOG matches chart version
+        run: python3 .github/scripts/changelog.py check gocd
+
       - name: Run chart-testing (lint)
         run: ct lint --config .github/ct.yaml --target-branch ${{ github.event.repository.default_branch }}
 
