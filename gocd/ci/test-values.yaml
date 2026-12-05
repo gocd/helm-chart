@@ -1,2 +1,22 @@
 tests:
   enabled: true
+
+# Exercise extraObjects in both map and string form, with templating
+extraObjects:
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: "{{ include \"gocd.fullname\" . }}-ci-extra-map"
+      labels:
+        component: ci-test
+    data:
+      serverPort: "{{ .Values.server.service.httpPort }}"
+  - |
+    apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: {{ include "gocd.fullname" . }}-ci-extra-string
+      labels:
+        {{- include "gocd.labels" . | nindent 4 }}
+    data:
+      release: {{ .Release.Name | quote }}

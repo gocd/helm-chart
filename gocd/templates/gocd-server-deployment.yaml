@@ -4,10 +4,7 @@ kind: Deployment
 metadata:
   name: {{ template "gocd.fullname" . }}-server
   labels:
-    app: {{ template "gocd.name" . }}
-    chart: "{{ .Chart.Name }}-{{ .Chart.Version }}"
-    release: {{ .Release.Name | quote }}
-    heritage: {{ .Release.Service | quote }}
+    {{- include "gocd.labels" . | nindent 4 }}
     component: server
     {{- with .Values.server.deployment.labels }}
 {{ toYaml . | indent 4 }}

@@ -521,7 +521,7 @@ extraObjects:
       serverPort: "{{ .Values.server.service.httpPort }}"
 ```
 
-Templated values inside map-form entries always render as strings (e.g. `replicas: "{{ .Values.x }}"` becomes `replicas: '3'`). When a templated value needs to render as another type, use the string form for that entry instead:
+Templated values inside map-form entries always render as strings (e.g. `replicas: "{{ .Values.x }}"` becomes `replicas: '3'`). When a templated value needs to render as another type, or you want to include a block of YAML such as the chart's standard labels (via the `gocd.labels` helper), use the string form for that entry instead:
 
 ```yaml
 extraObjects:
@@ -530,10 +530,14 @@ extraObjects:
     kind: Deployment
     metadata:
       name: {{ .Release.Name }}-my-deployment
+      labels:
+        {{- include "gocd.labels" . | nindent 4 }}
     spec:
       replicas: {{ .Values.agent.replicaCount }}
       ...
 ```
+
+Note that indentation within a string entry is relative to the entry itself (as above), not to its position within your values file.
 
 # Adding plugins
 

@@ -4,10 +4,7 @@ kind: ConfigMap
 metadata:
   name: {{ template "gocd.fullname" . }}
   labels:
-    app: {{ template "gocd.name" . }}
-    chart: "{{ .Chart.Name }}-{{ .Chart.Version }}"
-    release: "{{ .Release.Name }}"
-    heritage: "{{ .Release.Service }}"
+    {{- include "gocd.labels" . | nindent 4 }}
 data:
   preconfigure_server.sh: |-
     #!/bin/bash

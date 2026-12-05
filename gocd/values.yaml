@@ -506,7 +506,8 @@ tests:
 # Deploy extra objects not natively included in the chart.
 # Entries are rendered through `tpl`, so they can use Helm templating and the chart's values. Entries may be
 # either YAML maps or strings; use the string form when a templated value must render as a non-string type
-# (e.g. an integer), since templated values in map form are always rendered as quoted strings.
+# (e.g. an integer) or to include a block of YAML such as the chart's standard labels via the `gocd.labels` helper,
+# since templated values in map form are always rendered as quoted strings.
 extraObjects: []
 #  - apiVersion: v1
 #    kind: ConfigMap
@@ -519,5 +520,7 @@ extraObjects: []
 #    kind: ConfigMap
 #    metadata:
 #      name: {{ .Release.Name }}-another-config
+#      labels:
+#        {{- include "gocd.labels" . | nindent 4 }}
 #    data:
 #      port: "{{ .Values.server.service.httpPort }}"

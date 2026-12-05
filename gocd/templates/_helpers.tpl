@@ -25,6 +25,17 @@ If release name contains chart name it will be used as a full name.
 {{- end -}}
 
 {{/*
+Common labels applied to all chart resources.
+Note: these are deliberately not used for selectors, which are immutable on existing workloads.
+*/}}
+{{- define "gocd.labels" -}}
+app: {{ include "gocd.name" . }}
+chart: "{{ .Chart.Name }}-{{ .Chart.Version }}"
+release: {{ .Release.Name | quote }}
+heritage: {{ .Release.Service | quote }}
+{{- end -}}
+
+{{/*
 Create the name of the service account to use
 */}}
 {{- define "gocd.serviceAccountName" -}}
