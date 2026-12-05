@@ -4,10 +4,7 @@ kind: ConfigMap
 metadata:
   name: {{ template "gocd.fullname" . }}-tests
   labels:
-    app: {{ template "gocd.name" . }}
-    chart: "{{ .Chart.Name }}-{{ .Chart.Version }}"
-    release: {{ .Release.Name | quote }}
-    heritage: {{ .Release.Service | quote }}
+    {{- include "gocd.labelsFor" (dict "context" . "component" "test") | nindent 4 }}
 data:
   run.sh: |-
     @test "Testing GoCD UI is accessible" {

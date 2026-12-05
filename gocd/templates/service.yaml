@@ -8,11 +8,7 @@ metadata:
       {{ $key }}: {{ $value | quote }}
     {{- end }}
   labels:
-    app: {{ template "gocd.name" . }}
-    chart: "{{ .Chart.Name }}-{{ .Chart.Version }}"
-    release: {{ .Release.Name | quote }}
-    heritage: {{ .Release.Service | quote }}
-    component: server
+    {{- include "gocd.labelsFor" (dict "context" . "component" "server") | nindent 4 }}
 spec:
   type: {{ .Values.server.service.type }}
   {{ if .Values.server.service.loadBalancerSourceRanges }}

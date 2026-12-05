@@ -89,7 +89,7 @@ The following tables list the configurable parameters of the GoCD chart and thei
 | `server.restartPolicy`                       | GoCD server restart policy                                                                                                                           | `Always`                                              |
 | `server.nodeSelector`                        | GoCD server nodeSelector for pod labels                                                                                                              | `{}`                                                  |
 | `server.affinity`                            | GoCD server affinity                                                                                                                                 | `{}`                                                  |
-| `server.tolerations`                         | GoCD server tolerations                                                                                                                              | `{}`                                                  |
+| `server.tolerations`                         | GoCD server tolerations                                                                                                                              | `[]`                                                  |
 | `server.env.goServerJvmOpts`                 | GoCD Server JVM arguments                                                                                                                            | `nil`                                                 |
 | `server.env.extraEnvVars`                    | GoCD Server extra Environment variables                                                                                                              | `nil`                                                 |
 | `server.service.type`                        | Type of GoCD server Kubernetes service                                                                                                               | `NodePort`                                            |
@@ -208,7 +208,7 @@ $ kubectl create secret generic gocd-server-ssh \
 | `agent.restartPolicy`                       | GoCD agent restart policy                                                                                                                                                                                                                                                             | `Always`                          |
 | `agent.nodeSelector`                        | GoCD agent nodeSelector for pod labels                                                                                                                                                                                                                                                | `{}`                              |
 | `agent.affinity`                            | GoCD agent affinity                                                                                                                                                                                                                                                                   | `{}`                              |
-| `agent.tolerations`                         | GoCD agent tolerations                                                                                                                                                                                                                                                                | `{}`                              |
+| `agent.tolerations`                         | GoCD agent tolerations                                                                                                                                                                                                                                                                | `[]`                              |
 | `agent.env.goServerUrl`                     | GoCD Server Url. If nil, discovers the GoCD server service if its available on the Kubernetes cluster                                                                                                                                                                                 | `nil`                             |
 | `agent.env.agentAutoRegisterKey`            | GoCD Agent autoregister key                                                                                                                                                                                                                                                           | `nil`                             |
 | `agent.env.agentAutoRegisterResources`      | Comma separated list of GoCD Agent resources                                                                                                                                                                                                                                          | `nil`                             |
@@ -503,6 +503,18 @@ A basic [chart test](https://helm.sh/docs/topics/chart_tests/) is included in th
 | `tests.curlImage`        | Container image that will run the tests; supplying curl, and able to run BATS.                            | `docker.io/chainguard/bash:latest` |
 | `tests.imagePullSecrets` | Image pull secrets for private registries                                                                 | `[]`                               |
 
+### Labels
+
+| Parameter      | Description                                                                                                                                                | Default |
+|----------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|---------|
+| `commonLabels` | Labels to add to all resources created by the chart, including pods and the default elastic agent profile created when `server.shouldPreconfigure` is set. | `{}`    |
+
+Resources carry the [Kubernetes recommended labels](https://kubernetes.io/docs/concepts/overview/working-with-objects/common-labels/) alongside the chart's legacy labels, which selectors currently use.
+
+Labels set by the chart take precedence over `server/agent.deployment.labels` and `server/agent.pod.labels`, which in turn take precedence over `commonLabels`.
+
+`commonLabels` are not applied to objects you supply verbatim: `extraObjects` (use `{{ include "gocd.labels" . }}` in a string-form entry to apply all chart labels, including `commonLabels`), `agent.persistence.volumeClaimTemplates` (immutable on existing StatefulSets) and `extraVolumes`.
+
 ### Extra Objects
 
 | Parameter      | Description                                                                                                                                                                        | Default |
@@ -521,7 +533,7 @@ extraObjects:
       serverPort: "{{ .Values.server.service.httpPort }}"
 ```
 
-Templated values inside map-form entries always render as strings (e.g. `replicas: "{{ .Values.x }}"` becomes `replicas: '3'`). When a templated value needs to render as another type, use the string form for that entry instead:
+Templated values inside map-form entries always render as strings (e.g. `replicas: "{{ .Values.x }}"` becomes `replicas: '3'`). When a templated value needs to render as another type, or you want to include a block of YAML such as the chart's standard labels (via the `gocd.labels` helper), use the string form for that entry instead:
 
 ```yaml
 extraObjects:
@@ -530,10 +542,14 @@ extraObjects:
     kind: Deployment
     metadata:
       name: {{ .Release.Name }}-my-deployment
+      labels:
+        {{- include "gocd.labels" . | nindent 4 }}
     spec:
       replicas: {{ .Values.agent.replicaCount }}
       ...
 ```
+
+Note that indentation within a string entry is relative to the entry itself (as above), not to its position within your values file.
 
 # Adding plugins
 

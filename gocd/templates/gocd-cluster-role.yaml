@@ -4,10 +4,7 @@ kind: ClusterRole
 metadata:
   name: {{ template "gocd.fullname" . }}
   labels:
-    chart: "{{ .Chart.Name }}-{{ .Chart.Version }}"
-    app: "{{ template "gocd.name" . }}"
-    heritage: "{{ .Release.Service }}"
-    release: "{{ .Release.Name }}"
+    {{- include "gocd.labels" . | nindent 4 }}
 rules:
 - apiGroups: [""]
   resources:

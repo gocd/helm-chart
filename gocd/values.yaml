@@ -116,8 +116,8 @@ server:
   # specify restart policy for server
   restartPolicy: Always
 
-  ## Additional GoCD server pod labels
-  ## ref: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
+  ## Node labels for GoCD server pod assignment
+  ## ref: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#nodeselector
   nodeSelector: {}
 
   ## Affinity for assigning pods to specific nodes
@@ -126,7 +126,7 @@ server:
 
   ## Tolerations for allowing pods to be scheduled on nodes with matching taints
   ## ref: https://kubernetes.io/docs/concepts/configuration/taint-and-toleration/
-  tolerations: {}
+  tolerations: []
 
   healthCheck:
     # server.healthCheck.initialDelaySeconds is the initial delays in seconds to start the health checks
@@ -477,8 +477,8 @@ agent:
   #   - "example.com"
   #   - "www.example.com"
 
-  ## Additional GoCD agent pod labels
-  ## ref: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
+  ## Node labels for GoCD agent pod assignment
+  ## ref: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#nodeselector
   nodeSelector: {}
 
   ## Affinity for assigning pods to specific nodes
@@ -487,7 +487,7 @@ agent:
 
   ## Tolerations for allowing pods to be scheduled on nodes with matching taints
   ## ref: https://kubernetes.io/docs/concepts/configuration/taint-and-toleration/
-  tolerations: {}
+  tolerations: []
 
 tests:
   # Whether or not to create test resources for use in Helm chart testing.
@@ -503,10 +503,17 @@ tests:
   imagePullSecrets: []
 #    - name: registryKeySecretName
 
+# Labels to add to all resources created by the chart, including pods and the default elastic agent profile.
+# Not applied to extraObjects (see gocd.labels below), volumeClaimTemplates or extraVolumes.
+# Labels set by the chart itself, and more specific labels (e.g. server.pod.labels) take precedence.
+commonLabels: {}
+#  team: platform
+
 # Deploy extra objects not natively included in the chart.
 # Entries are rendered through `tpl`, so they can use Helm templating and the chart's values. Entries may be
 # either YAML maps or strings; use the string form when a templated value must render as a non-string type
-# (e.g. an integer), since templated values in map form are always rendered as quoted strings.
+# (e.g. an integer) or to include a block of YAML such as the chart's standard labels via the `gocd.labels` helper,
+# since templated values in map form are always rendered as quoted strings.
 extraObjects: []
 #  - apiVersion: v1
 #    kind: ConfigMap
@@ -519,5 +526,7 @@ extraObjects: []
 #    kind: ConfigMap
 #    metadata:
 #      name: {{ .Release.Name }}-another-config
+#      labels:
+#        {{- include "gocd.labels" . | nindent 4 }}
 #    data:
 #      port: "{{ .Values.server.service.httpPort }}"
