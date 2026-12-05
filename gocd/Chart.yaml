@@ -28,10 +28,8 @@ annotations:
   artifacthub.io/links: |
     - name: Documentation
       url: https://docs.gocd.org/current/
-    - name: GoCD on Kubernetes
-      url: https://docs.gocd.org/current/gocd_on_kubernetes/
-    - name: Support (GitHub Discussions)
-      url: https://github.com/gocd/gocd/discussions
+    - name: Issue Tracker
+      url: https://github.com/gocd/helm-chart/issues
   artifacthub.io/images: |
     - name: gocd-server
       image: docker.io/gocd/gocd-server:v26.2.0
