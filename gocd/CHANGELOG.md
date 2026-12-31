@@ -3,6 +3,9 @@ Entries are "* <Kind>: <description>", where <Kind> is optional and one of Added
 or Security (default Changed). The latest section must match the version in Chart.yaml; it is used for the GitHub
 release notes and Artifact Hub changelog. See .github/scripts/changelog.py
 -->
+### 2.21.0
+* Changed: Bump GoCD version to 26.3.0 ([release notes](https://www.gocd.org/releases/#26.3.0))
+* Security: Includes security fixes from GoCD 26.3.0 and its dependencies
 ### 2.20.2
 * Changed: Publish release notes to GitHub releases and the Artifact Hub changelog (thanks to @chadlwilson)
 * Fixed: Artifact Hub image references to use the published `v`-prefixed tags (thanks to @chadlwilson)
